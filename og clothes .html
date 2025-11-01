@@ -1,0 +1,256 @@
+<!--
+Og Clothes - Multi-page Mobile-Friendly Multi-Page Store
+How to use:
+1. Copy this entire file and save it as `index.html` on your phone or computer.
+2. Open it in Chrome on your phone (File -> Open, or use a file manager that supports opening HTML).
+3. To publish: push to GitHub and enable GitHub Pages, or upload to Netlify/Vercel for a public site.
+
+Features included:
+- Modern responsive design
+- Hash-routing to simulate multi-page (Home / Clothes / Shoes / Contact)
+- Product data (editable) with prices
+- "Shop on Instagram" button linking to your Instagram profile
+- Simple cart with quantities and total (client-side only)
+
+Instagram provided by user:
+https://www.instagram.com/all.in.one_edit_?igsh=MWdpdXRtMWJ0N3U3OA==
+--><!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Og Clothes — Modern Shop</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--glass:rgba(255,255,255,0.04)}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071022 0%, #071a2a 100%)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:grid;place-items:center;font-weight:700;color:#052027}
+    .title{font-size:16px;font-weight:700}
+    nav{display:flex;gap:8px}
+    nav a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600}
+    nav a.active{color:white;background:var(--glass)}
+    main{padding:16px}
+    .hero{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px)}
+    .hero h1{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;border-radius:12px}
+    .product-image{width:100%;height:140px;border-radius:8px;display:grid;place-items:center;background:#071e2a;color:var(--muted);font-weight:700}
+    .product-title{font-size:14px;margin:8px 0 6px}
+    .price{font-weight:800}
+    .btn{display:inline-block;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:700}
+    .btn-primary{background:var(--accent);color:#032024}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    footer{padding:16px;text-align:center;color:var(--muted)}
+    .topbar{display:flex;gap:12px;align-items:center}
+    .cart-btn{position:relative}
+    .badge{position:absolute;top:-6px;right:-6px;background:#ef4444;color:white;border-radius:999px;padding:2px 6px;font-size:12px}
+    /* Responsive */
+    @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}.product-image{height:160px}}
+    /* Modal/cart */
+    .modal{position:fixed;inset:0;background:linear-gradient(180deg,rgba(1,6,12,0.6),rgba(1,6,12,0.85));display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.show{display:flex}
+    .modal-card{width:100%;max-width:420px;background:#04111a;border-radius:12px;padding:16px}
+    .flex{display:flex;gap:12px;align-items:center}
+    .muted{color:var(--muted)}
+    .empty{padding:24px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center}
+    .instagram{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#e1306c;color:white;text-decoration:none;font-weight:700}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">OG</div>
+      <div>
+        <div class="title">Og Clothes</div>
+        <div class="muted" style="font-size:12px">Clothes & Shoes — Modern mobile store</div>
+      </div>
+    </div>
+    <div class="topbar">
+      <nav>
+        <a href="#home" data-link>Home</a>
+        <a href="#clothes" data-link>Clothes</a>
+        <a href="#shoes" data-link>Shoes</a>
+        <a href="#contact" data-link>Contact</a>
+      </nav>
+      <button class="btn btn-ghost cart-btn" id="open-cart">Cart <span class="badge" id="cart-count">0</span></button>
+    </div>
+  </header>  <main id="app">
+    <!-- pages will render here -->
+  </main>  <footer>
+    <div style="margin-bottom:8px">Made with ♥ for Og Clothes</div>
+    <div class="muted">Open this file in Chrome on mobile. Edit product data in the <code>PRODUCTS</code> array inside the script.</div>
+  </footer>  <!-- cart modal -->  <div class="modal" id="cart-modal" aria-hidden>
+    <div class="modal-card">
+      <h3>Cart</h3>
+      <div id="cart-content"></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div class="muted">Total:</div>
+        <div id="cart-total" style="font-weight:800">₹0</div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-ghost" id="close-cart">Continue shopping</button>
+        <a class="btn btn-primary" id="checkout" href="#">Checkout (Instagram)</a>
+      </div>
+    </div>
+  </div>  <script>
+    // -----------------
+    // USER EDITABLE DATA
+    // -----------------
+    const INSTAGRAM = 'https://www.instagram.com/all.in.one_edit_?igsh=MWdpdXRtMWJ0N3U3OA==';
+
+    // Products: id, category ('clothes' or 'shoes'), name, price (number), short description
+    const PRODUCTS = [
+      {id: 'c1',category:'clothes',name:'Casual T-Shirt',price:499,desc:'Soft cotton t-shirt, many colors.'},
+      {id: 'c2',category:'clothes',name:'Denim Jacket',price:1499,desc:'Stylish jacket for cool evenings.'},
+      {id: 'c3',category:'clothes',name:'Summer Dress',price:899,desc:'Light & breezy summer dress.'},
+      {id: 's1',category:'shoes',name:'Running Sneakers',price:2199,desc:'Comfortable for daily runs.'},
+      {id: 's2',category:'shoes',name:'Leather Loafers',price:2599,desc:'Smart casual leather loafers.'},
+      {id: 's3',category:'shoes',name:'Canvas Slip-ons',price:799,desc:'Easy on/off slip-on shoes.'}
+    ];
+
+    // -----------------
+    // App logic
+    // -----------------
+    const app = document.getElementById('app');
+    const links = document.querySelectorAll('a[data-link]');
+    const cartModal = document.getElementById('cart-modal');
+    const cartCount = document.getElementById('cart-count');
+    const cartContent = document.getElementById('cart-content');
+    const cartTotal = document.getElementById('cart-total');
+    const openCartBtn = document.getElementById('open-cart');
+    const closeCartBtn = document.getElementById('close-cart');
+    const checkoutBtn = document.getElementById('checkout');
+
+    let CART = {}; // {productId: qty}
+
+    function setActiveLink(){
+      const hash = location.hash || '#home';
+      links.forEach(a=>a.classList.remove('active'));
+      const active = document.querySelector(`a[href="${hash}"]`);
+      if(active) active.classList.add('active');
+    }
+
+    function currency(n){return '₹' + n.toLocaleString('en-IN')}
+
+    function renderHome(){
+      document.title = 'Og Clothes — Home';
+      app.innerHTML = `
+      <section class="hero">
+        <h1>Og Clothes — Clothes & Shoes</h1>
+        <p class="muted">Modern collections for everyday style. Tap a category to browse.</p>
+        <div style="display:flex;gap:8px">
+          <a class="btn btn-primary" href="#clothes">Browse Clothes</a>
+          <a class="btn btn-ghost" href="#shoes">Browse Shoes</a>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          ${PRODUCTS.slice(0,4).map(p=>`<article class="card"><div class="product-image">${p.name.split(' ')[0]}</div><div class="product-title">${p.name}</div><div class="muted" style="font-size:13px">${p.desc}</div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><div class="price">${currency(p.price)}</div><button class="btn btn-primary" onclick="addToCart('${p.id}')">Add</button></div></article>`).join('')}
+        </div>
+      </section>
+      `;
+    }
+
+    function renderCategory(cat){
+      const items = PRODUCTS.filter(p=>p.category===cat);
+      document.title = `Og Clothes — ${cat[0].toUpperCase()+cat.slice(1)}`;
+      app.innerHTML = `
+        <section>
+          <h2 style="margin-top:0">${cat === 'clothes' ? 'Clothes' : 'Shoes'}</h2>
+          <div class="grid">
+            ${items.map(p=>`<article class="card"><div class="product-image">${p.name.split(' ')[0]}</div><div class="product-title">${p.name}</div><div class="muted" style="font-size:13px">${p.desc}</div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><div class="price">${currency(p.price)}</div><button class="btn btn-primary" onclick="addToCart('${p.id}')">Add</button></div></article>`).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderContact(){
+      document.title = 'Og Clothes — Contact';
+      app.innerHTML = `
+        <section class="hero">
+          <h2>Contact & Shop</h2>
+          <p class="muted">DM us on Instagram to place orders or ask questions.</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <a class="instagram" href="${INSTAGRAM}" target="_blank">Open Instagram</a>
+            <a class="btn btn-ghost" href="mailto:contact@ogclothes.example">Email (placeholder)</a>
+          </div>
+          <div style="margin-top:14px" class="card">
+            <strong>How to order</strong>
+            <ol class="muted" style="padding-left:18px;margin:8px 0">
+              <li>Browse Clothes / Shoes</li>
+              <li>Note the product name & price</li>
+              <li>Message us on Instagram with product details</li>
+            </ol>
+          </div>
+        </section>
+      `;
+    }
+
+    function router(){
+      setActiveLink();
+      const hash = (location.hash || '#home').replace('#','');
+      if(hash === 'home') renderHome();
+      else if(hash === 'clothes') renderCategory('clothes');
+      else if(hash === 'shoes') renderCategory('shoes');
+      else if(hash === 'contact') renderContact();
+      else renderHome();
+      // set checkout link to open Instagram DM with cart summary
+      checkoutBtn.href = INSTAGRAM;
+    }
+
+    window.addToCart = function(id){
+      CART[id] = (CART[id] || 0) + 1;
+      updateCartUI();
+      // small feedback
+      alert('Added to cart');
+    }
+
+    function updateCartUI(){
+      const count = Object.values(CART).reduce((s,n)=>s+n,0);
+      cartCount.textContent = count;
+      // build cart content
+      const rows = Object.keys(CART);
+      if(rows.length === 0){
+        cartContent.innerHTML = '<div class="empty">Your cart is empty</div>';
+        cartTotal.textContent = '₹0';
+        return;
+      }
+      let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+      let total = 0;
+      rows.forEach(id=>{
+        const prod = PRODUCTS.find(p=>p.id===id);
+        const qty = CART[id];
+        const subtotal = prod.price * qty;
+        total += subtotal;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center"><div><div style=\"font-weight:700\">${prod.name}</div><div class=\"muted\" style=\"font-size:13px\">${currency(prod.price)} x ${qty}</div></div><div style=\"display:flex;gap:8px;align-items:center\"><button class=\"btn btn-ghost\" onclick=\"changeQty('${id}', -1)\">-</button><div style=\"min-width:28px;text-align:center\">${qty}</div><button class=\"btn btn-ghost\" onclick=\"changeQty('${id}', 1)\">+</button></div></div>`;
+      });
+      html += '</div>';
+      cartContent.innerHTML = html;
+      cartTotal.textContent = currency(total);
+      // prepare checkout (simple): the checkout button will open Instagram — include a short message
+      const message = encodeURIComponent(Object.keys(CART).map(id=>{
+        const p = PRODUCTS.find(x=>x.id===id);
+        return `${p.name} x ${CART[id]} = ${currency(p.price * CART[id])}`;
+      }).join('\n') + `\nTotal: ${currency(total)}`);
+      // Instagram profile link (can't prefill DM reliably from web) — include profile link
+      checkoutBtn.href = INSTAGRAM;
+      checkoutBtn.target = '_blank';
+    }
+
+    window.changeQty = function(id,delta){
+      CART[id] = (CART[id] || 0) + delta;
+      if(CART[id] <= 0) delete CART[id];
+      updateCartUI();
+    }
+
+    openCartBtn.addEventListener('click',()=>{cartModal.classList.add('show')});
+    closeCartBtn.addEventListener('click',()=>{cartModal.classList.remove('show')});
+    cartModal.addEventListener('click',(e)=>{if(e.target===cartModal) cartModal.classList.remove('show')});
+
+    // initial
+    window.addEventListener('hashchange', router);
+    router();
+    updateCartUI();
+  </script></body>
+</html>
